@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberSecure Login</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top right, #1e3a8a, #0f172a);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      width: 360px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 35px;
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      text-align: center;
+      color: #38bdf8;
+      margin-bottom: 10px;
+      font-size: 24px;
+    }
+
+    p.sub {
+      text-align: center;
+      color: #9ca3af;
+      margin-bottom: 30px;
+      font-size: 13px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 14px;
+      margin: 8px 0;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      color: #0f172a;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(56,189,248,0.4);
+    }
+
+    .toggle {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    .toggle span {
+      color: #38bdf8;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    #msg {
+      text-align: center;
+      font-size: 13px;
+      color: #f87171;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    .hidden { display: none; }
+
+    .welcome {
+      text-align: center;
+      animation: fadeIn 0.8s ease;
+    }
+    .welcome h3 { color: #38bdf8; }
+    .logout-btn {
+      margin-top: 20px;
+      background: linear-gradient(90deg, #f87171, #ef4444);
+      color: #fff;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 25px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>CyberSecure Portal</h2>
+    <p class="sub">Login Aman dengan Firebase Authentication</p>
+
+    <!-- Register -->
+    <div id="register">
+      <input type="text" id="regName" placeholder="Nama Lengkap" />
+      <input type="email" id="regEmail" placeholder="Email" />
+      <input type="password" id="regPassword" placeholder="Password" />
+      <button id="btnRegister">Daftar</button>
+      <div class="toggle">Sudah punya akun? <span id="showLogin">Login</span></div>
+    </div>
+
+    <!-- Login -->
+    <div id="login" class="hidden">
+      <input type="email" id="logEmail" placeholder="Email" />
+      <input type="password" id="logPassword" placeholder="Password" />
+      <button id="btnLogin">Masuk</button>
+      <div class="toggle">Belum punya akun? <span id="showRegister">Daftar</span></div>
+    </div>
+
+    <!-- After Login -->
+    <div id="welcomeBox" class="hidden welcome">
+      <h3 id="welcomeMsg"></h3>
+      <p style="color:#9ca3af;">Koneksi Aman (HTTPS + TLS)</p>
+      <button id="btnLogout" class="logout-btn">Logout</button>
+    </div>
+
+    <p id="msg"></p>
+    <footer>© 2025 CyberSecure Portal</footer>
+  </div>
+
+  <script type="module">
+    // ✅ Konfigurasi Firebase Kamu
+    const firebaseConfig = {
+      apiKey: "AIzaSyA4CXZHzu6fXpQPKvjuSeT15jIOFM1R_mg",
+      authDomain: "login-c815b.firebaseapp.com",
+      projectId: "login-c815b",
+      storageBucket: "login-c815b.firebasestorage.app",
+      messagingSenderId: "675909945057",
+      appId: "1:675909945057:web:8cbed4aa39969d60c899a0",
+      measurementId: "G-WT9F3MQPN0"
+    };
+
+    // Firebase SDK
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } 
+      from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } 
+      from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    // Inisialisasi Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Elemen DOM
+    const reg = document.getElementById("register");
+    const log = document.getElementById("login");
+    const msg = document.getElementById("msg");
+    const welcome = document.getElementById("welcomeBox");
+    const welcomeMsg = document.getElementById("welcomeMsg");
+
+    document.getElementById("showLogin").onclick = () => { reg.classList.add("hidden"); log.classList.remove("hidden"); msg.textContent=""; };
+    document.getElementById("showRegister").onclick = () => { log.classList.add("hidden"); reg.classList.remove("hidden"); msg.textContent=""; };
+
+    // Register
+    document.getElementById("btnRegister").onclick = async () => {
+      const name = regName.value.trim();
+      const email = regEmail.value.trim();
+      const pass = regPassword.value;
+      if(!name || !email || !pass) return msg.textContent="Lengkapi semua data!";
+      try {
+        const user = await createUserWithEmailAndPassword(auth, email, pass);
+        await setDoc(doc(db, "users", user.user.uid), { name, email });
+        msg.style.color="#4ade80";
+        msg.textContent = "Akun berhasil dibuat! Silakan login.";
+        reg.classList.add("hidden");
+        log.classList.remove("hidden");
+      } catch(e) {
+        msg.textContent = e.message;
+      }
+    };
+
+    // Login
+    document.getElementById("btnLogin").onclick = async () => {
+      const email = logEmail.value;
+      const pass = logPassword.value;
+      try {
+        const user = await signInWithEmailAndPassword(auth, email, pass);
+        const docRef = doc(db, "users", user.user.uid);
+        const snap = await getDoc(docRef);
+        const name = snap.exists() ? snap.data().name : email;
+        welcomeMsg.textContent = "Halo, " + name + " 👋";
+        log.classList.add("hidden");
+        welcome.classList.remove("hidden");
+      } catch(e) {
+        msg.textContent = "Gagal login: " + e.message;
+      }
+    };
+
+    // Logout
+    document.getElementById("btnLogout").onclick = async () => {
+      await signOut(auth);
+      welcome.classList.add("hidden");
+      log.classList.remove("hidden");
+      msg.textContent = "Anda telah logout.";
+    };
+  </script>
+</body>
+</html>
